@@ -1,7 +1,6 @@
 import re
 from decimal import Decimal
 
-
 _AMOUNT_PATTERN = re.compile(r"^[0-9]+\.[0-9]{2}$")
 
 

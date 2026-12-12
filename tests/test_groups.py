@@ -2,6 +2,7 @@ import os
 
 from fastapi.testclient import TestClient
 
+from app.config import currency_label, database_path
 from app.main import create_app
 from app.routes_groups import _require_name
 
@@ -64,3 +65,15 @@ def test_group_validator_rejects_non_object():
         assert str(exc) == "body"
     else:
         raise AssertionError("non-object payload should fail")
+
+
+def test_config_defaults_and_overrides(monkeypatch):
+    monkeypatch.delenv("SPLITBILL_DB", raising=False)
+    monkeypatch.delenv("SPLITBILL_CURRENCY", raising=False)
+    assert database_path() == "splitbill.db"
+    assert currency_label() == "Rs"
+
+    monkeypatch.setenv("SPLITBILL_DB", "custom.db")
+    monkeypatch.setenv("SPLITBILL_CURRENCY", "INR")
+    assert database_path() == "custom.db"
+    assert currency_label() == "INR"

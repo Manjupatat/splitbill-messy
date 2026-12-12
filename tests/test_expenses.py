@@ -5,7 +5,7 @@ from fastapi.testclient import TestClient
 from app.main import create_app
 from app.models import transfer_payload
 from app.notifications import format_summary
-from app.routes_expenses import _check_expense
+from app.routes_expenses import _check_expense, _require_description, _require_payer
 
 
 def create_client(tmp_path, monkeypatch):
@@ -168,6 +168,18 @@ def test_expense_validator_rejects_non_object_and_invalid_member():
         assert str(exc) == "participant"
     else:
         raise AssertionError("blank participant should fail")
+
+
+def test_expense_validation_helpers():
+    assert _require_payer({"payer": " Asha "}, ["Asha"]) == "Asha"
+    assert _require_description({"description": " snack "}) == "snack"
+
+    try:
+        _require_payer({"payer": "Nobody"}, ["Asha"])
+    except ValueError as exc:
+        assert str(exc) == "payer"
+    else:
+        raise AssertionError("unknown payer should fail")
 
 
 def test_transfer_payload():
