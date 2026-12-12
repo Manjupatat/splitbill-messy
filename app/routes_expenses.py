@@ -22,9 +22,7 @@ def _check_expense(payload, members):
         raise ValueError("payer")
     raw_amount = payload.get("amount")
     amount = to_float(raw_amount)
-    if amount <= 0:
-        raise ValueError("amount")
-    description = payload.get("description") or ""
+    description = payload.get("description")
     if not isinstance(description, str):
         raise ValueError("description")
     chosen = payload.get("participants")

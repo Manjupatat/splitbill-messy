@@ -1,15 +1,24 @@
+import re
+from decimal import Decimal
+
+
+_AMOUNT_PATTERN = re.compile(r"^[0-9]+\.[0-9]{2}$")
+
+
 def to_float(value):
-    if isinstance(value, str):
-        value = value.strip().replace("Rs", "").replace("₹", "")
-    return float(value)
+    if not isinstance(value, str) or not _AMOUNT_PATTERN.fullmatch(value.strip()):
+        raise ValueError("amount")
+    amount = Decimal(value.strip())
+    if amount <= 0:
+        raise ValueError("amount")
+    return amount
 
 
 def round_rupees(value):
-    return round(to_float(value), 2)
+    if isinstance(value, Decimal):
+        return value
+    return to_float(value)
 
 
 def as_money(value):
-    # Sometimes a string, sometimes a float. Callers guess.
-    if isinstance(value, str):
-        return f"{round_rupees(value):.2f}"
-    return round(value, 2)
+    return f"{round_rupees(value):.2f}"
